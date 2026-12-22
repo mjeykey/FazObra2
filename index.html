@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>FazObra</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1c2633}
+header{background:#0b5cad;color:#fff;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px}header b{font-size:1.1em;overflow-wrap:anywhere}header button{background:#ffffff26;color:#fff;border:0;border-radius:10px;padding:8px 12px;font:inherit}
+main{max-width:680px;margin:0 auto;padding:12px 12px 40px}section{background:#fff;border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px #0001}
+h1{font-size:1.2em;margin:0 0 4px}h2{font-size:1.05em;margin:0;color:#0b5cad}h3{background:#e3ecf7;color:#0b4a8c;border-radius:10px;padding:7px 10px;margin:12px 0 0;font-size:.97em}
+p{margin:6px 0}small,.m{color:#4a5a6e;font-size:.87em}.r{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.i{border-top:1px solid #e3e9f1;padding:10px 0}h3+.i{border:0}
+.p{border-radius:20px;padding:2px 9px;font-size:.76em;font-weight:700;white-space:nowrap;background:#e6ebf2;color:#3d4d61}.p1{background:#fff0cc;color:#7a4b00}.p2{background:#dcf3e4;color:#14663a}
+a.b{display:block;text-align:center;text-decoration:none;background:#0b5cad;color:#fff;font-weight:600;border-radius:12px;padding:12px;margin-top:10px}a.s{display:inline-block;padding:8px 12px;margin-top:6px;font-size:.9em}a.g{background:#16723b}a.l{background:#e3ecf7;color:#0b5cad}
+.bar{height:8px;border-radius:6px;background:#e3e9f1;overflow:hidden;margin:10px 0}.bar div{height:100%;background:#16723b}
+</style></head><body><header><b id="f">FazObra</b><button id="l" hidden></button></header><main id="o"></main>
+<script>
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let D,de=/^de/.test(navigator.language);
+const X=(p,d)=>de?d:p,N=a=>Array.isArray(a)?(de&&a[1]?a[1]:a[0]):a,A=x=>Array.isArray(x)?x:[];
+const C=c=>((Number(c)||0)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00').toLocaleDateString(de?'de-DE':'pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):X('a combinar','noch offen');
+const wa=t=>'https://wa.me/'+String(D.p||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t);
+const P=s=>'<span class="p p'+(+s||0)+'">'+[X('planeado','geplant'),X('em curso','in Arbeit'),X('concluído','fertig')][+s||0]+'</span>';
+const map=()=>'<a class="b s l" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q='+encodeURIComponent(D.a||'')+'">📍 '+X('Abrir mapa','Karte öffnen')+'</a>';
+function draw(){
+ document.documentElement.lang=de?'de':'pt-PT';$('l').textContent=de?'PT':'DE';$('l').hidden=false;$('f').textContent=D.f||'FazObra';
+ let h='';
+ if(D.t==='w'){
+  h='<section><h1>'+X('Olá ','Hallo ')+E(D.n)+'!</h1><p>📅 <b>'+E(day(D.d))+', '+E(D.h)+'</b></p><p>🏠 '+E(D.a)+'</p>'+map()+(D.x?'<p style="white-space:pre-line">🔧 '+E(D.x)+'</p>':'')+'</section><section><h2>'+X('Os teus passos','Deine Schritte')+'</h2><p class="m">'+(D.p?X('Tira uma foto antes e outra depois. Toca em "Pronto" e junta as fotos no WhatsApp.','Mach ein Foto vorher und eins nachher. Tippe auf „Fertig“ und hänge die Fotos in WhatsApp an.'):X('Tira uma foto antes e outra depois e envia-as ao teu chefe.','Mach ein Foto vorher und eins nachher und schick sie deinem Chef.'))+'</p>'+
+  A(D.g).map(g=>(N(g[0])?'<h3>'+E(N(g[0]))+'</h3>':'')+A(g[1]).map(s=>'<div class="i"><div class="r"><b>'+E(N(s))+'</b></div>'+(D.p?'<a class="b s g" target="_blank" rel="noopener noreferrer" href="'+E(wa('✅ '+(N(g[0])?N(g[0])+': ':'')+N(s)+'\n📍 '+(D.a||'')+'\n'+X('Pronto. Seguem as fotos antes/depois.','Fertig. Fotos vorher/nachher folgen.')+'\n'+(D.n||'')))+'">✓ '+X('Pronto, enviar fotos','Fertig, Fotos senden')+'</a>':'')+'</div>').join('')).join('')+'</section>';
+ }else{
+  let n=0,k=0;A(D.g).forEach(s=>A(s[4]).forEach(g=>A(g[1]).forEach(i=>{n++;if(i[1]===2)k++})));const m=A(D.m);
+  h='<section><h1>'+X('A sua obra','Ihre Baustelle')+'</h1><p>'+E(D.n)+'<br>'+E(D.a)+'</p><p>📅 '+X('Início: ','Start: ')+'<b>'+E(day(D.d))+(D.d?', '+E(D.h):'')+'</b></p><div class="bar"><div style="width:'+(n?k/n*100:0)+'%"></div></div><p class="m">'+k+' / '+n+' '+X('passos concluídos','Schritte fertig')+'</p><p>'+X('Total com IVA','Gesamt inkl. MwSt.')+': <b>'+C(m[0])+'</b><br>'+X('Pago','Bezahlt')+': '+C(m[1])+' · '+X('Em aberto','Noch offen')+': '+C(m[0]-m[1])+'</p></section>'+
+  A(D.q).map(q=>'<section style="border:2px solid #0b5cad"><h2>'+X('Pagamento pedido: ','Zahlung fällig: ')+C(q[0])+'</h2><p>'+X('Etapa ','Etappe ')+E(q[1])+'</p><p class="m">'+X('Os dados bancários estão na mensagem da empresa. Em caso de dúvida, telefone antes de transferir.','Die Bankdaten stehen in der Nachricht des Betriebs. Im Zweifel vor der Überweisung kurz anrufen.')+'</p>'+(D.p?'<a class="b" target="_blank" rel="noopener noreferrer" href="'+E(wa(X('Já paguei ','Ich habe bezahlt: ')+C(q[0])+' · '+X('Etapa ','Etappe ')+q[1]+'\n'+(D.n||'')+', '+(D.a||'')))+'">'+X('Já paguei','Ich habe bezahlt')+'</a>':'')+'</section>').join('')+
+  A(D.g).map((s,j)=>'<section><div class="r"><h2>'+X('Etapa ','Etappe ')+(j+1)+(N(s[0])?' · '+E(N(s[0])):'')+'</h2>'+P(s[2])+'</div><p class="m">'+C(s[1])+' · '+X('Pago','Bezahlt')+': '+C(s[3])+'</p>'+A(s[4]).map(g=>(N(g[0])?'<h3>'+E(N(g[0]))+'</h3>':'')+A(g[1]).map(i=>'<div class="i r"><span><b>'+E(N(i[0]))+'</b>'+(i[2]?'<br><small>👷 '+X('Feito por ','Ausgeführt von ')+E(i[2])+'</small>':'')+'</span>'+P(i[1])+'</div>').join('')).join('')+'</section>').join('')+(D.p?'<a class="b l" target="_blank" rel="noopener noreferrer" href="'+E(wa((D.n||'')+', '+(D.a||'')+':\n'))+'">💬 '+X('Escrever à empresa','Dem Betrieb schreiben')+'</a>':'');
+ }
+ $('o').innerHTML=h+'<p class="m" style="text-align:center">'+X('Estado de ','Stand vom ')+new Date(D.u*6e4||0).toLocaleString(de?'de-DE':'pt-PT',{dateStyle:'medium',timeStyle:'short'})+'. '+X('Para o estado atual, peça um novo link.','Für den neuesten Stand bitte einen neuen Link anfordern.')+'</p>';
+}
+$('l').onclick=()=>{de=!de;draw()};
+async function load(){
+ const h=location.hash.slice(1);
+ try{
+  if(!h)throw 0;
+  const b=Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const t=h[0]==='1'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);
+  D=JSON.parse(t);if(!D||typeof D!=='object')throw 0;de=D.l==='de';draw();
+ }catch(e){$('o').innerHTML='<section><h1>'+X('Link incompleto','Link unvollständig')+'</h1><p>'+X('Abra o link completo da mensagem ou peça um novo. Se já o fez, atualize o navegador.','Öffne den vollständigen Link aus der Nachricht oder lass dir einen neuen schicken. Falls das nicht hilft, aktualisiere den Browser.')+'</p></section>'}
+}
+addEventListener('hashchange',load);load();
+</script></body></html>
