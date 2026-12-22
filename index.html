@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data: blob:;style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
 <title>FazObra</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#eef2f7;color:#1c2633}
@@ -16,12 +16,33 @@ a.b{display:block;text-align:center;text-decoration:none;background:#0b5cad;colo
 .bo{border:2px solid #e0b64a;background:#fffaf0}.bo h2{color:#7a4b00}.bo .n{font-size:1.4em;color:#14663a;white-space:nowrap}.t{display:flex;gap:6px;flex-wrap:wrap}.g0{color:#7a4b00}.g1{color:#14663a}.p3{background:#fde8e8;color:#a3200f}
 </style></head><body><header><b id="f">FazObra</b><button id="l" hidden></button></header><main id="o"></main>
 <script>
+const PDF_CSS=".pd,.pd *{box-sizing:border-box}.pd{background:#fff;color:#111;padding:28px;font-size:13px;line-height:1.45}.pd h1{font-size:22px;margin:0;color:#0b5cad}.pd .hd{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #0b5cad;padding-bottom:10px;margin-bottom:14px}.pd .hd small{display:block;color:#555}.pd .meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}.pd .meta div{background:#f3f6fa;border-radius:8px;padding:8px 10px}.pd .meta b{display:block;font-size:11px;color:#667;text-transform:uppercase;letter-spacing:.03em}.pd .dph{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}.pd figure{margin:0;width:31%}.pd figure img{width:100%;height:150px;object-fit:cover;border-radius:6px}.pd figcaption{font-size:11px;color:#555}.pd table{width:100%;border-collapse:collapse;margin:0 0 14px}.pd th{background:#0b5cad;color:#fff;text-align:left;padding:6px;font-size:11.5px}.pd td{padding:6px;border-bottom:1px solid #e1e6ee;vertical-align:top}.pd .r{text-align:right;white-space:nowrap}.pd h3{font-size:14px;margin:16px 0 6px;color:#0b5cad}.pd .tot td{border:0;padding:3px 6px}.pd .tot .big td{font-size:16px;font-weight:700;border-top:2px solid #111;padding-top:6px}.pd .pay{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pd .pay div{border:2px solid #0b5cad;border-radius:10px;padding:10px}.pd .pay strong{display:block;font-size:18px}.pd .cond{font-size:11.5px;color:#333}.pd .sig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:40px}.pd .sig div{border-top:1px solid #333;padding-top:4px;font-size:11px}.pd{width:794px;padding:0 38px!important;font-family:system-ui,-apple-system,Roboto,sans-serif;background:#fff}.pd p{margin:6px 0}.pd .pay,.pd .sig{display:none!important}.pd .sg{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:18px}.pd .sg img{height:70px;max-width:100%;object-fit:contain;object-position:left bottom;display:block}.pd .sg div{border-bottom:1px solid #333;padding-bottom:4px}.pd .big2{background:#e8f5ec;border-radius:8px;padding:8px 10px;color:#14663a;font-weight:700}";
+// ================= PDF a partir de HTML: páginas A4 como imagem, sem bibliotecas =================
+async function makePDF(html){
+ const W=794,H=1123,M=38,host=document.createElement('div');host.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px';const sh=host.attachShadow({mode:'open'});sh.innerHTML='<style>'+PDF_CSS+'</style><div class="pd">'+html+'</div>';document.body.append(host);
+ try{
+  const el=sh.querySelector('.pd');await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>i.remove())));
+  const top=el.getBoundingClientRect().top,full=Math.ceil(el.scrollHeight),B=[...el.querySelectorAll('tr,p,figure,h3,.meta,.hd,.sg,.keep')].map(e=>{const r=e.getBoundingClientRect();return[r.top-top,r.bottom-top,/^H3$/.test(e.tagName)]});
+  const cut=[0];while(full-cut[cut.length-1]>H-2*M){const a=cut[cut.length-1],lim=a+H-2*M;let y=lim;for(let k=0;k<40;k++){const hit=B.find(b=>b[0]<y-.5&&b[1]>y+.5&&b[0]>a+60)||B.find(b=>b[2]&&b[0]>a+60&&b[1]<=y&&y-b[1]<30);if(!hit)break;y=hit[0]}cut.push(Math.floor(y))}cut.push(full);
+  const x=new XMLSerializer().serializeToString(sh.querySelector('style'))+new XMLSerializer().serializeToString(el),svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+W+'" height="'+full+'"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml">'+x+'</div></foreignObject></svg>';
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+  const pg=[],s=2;
+  for(let i=0;i<cut.length-1;i++){const c=document.createElement('canvas'),g=c.getContext('2d'),h=cut[i+1]-cut[i];c.width=W*s;c.height=H*s;g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.save();g.beginPath();g.rect(0,M*s,W*s,h*s);g.clip();g.drawImage(im,0,(M-cut[i])*s,W*s,full*s);g.restore();g.fillStyle='#667';g.font=9*s+'px sans-serif';g.textAlign='right';g.fillText((i+1)+' / '+(cut.length-1),(W-M)*s,(H-16)*s);
+   pg.push(Uint8Array.from(atob(c.toDataURL('image/jpeg',.82).split(',')[1]),q=>q.charCodeAt(0)))}
+  const E=new TextEncoder(),out=[],off=[];let n=0;const w=d=>{const u=typeof d==='string'?E.encode(d):d;out.push(u);n+=u.length},ob=(k,f)=>{off[k]=n;w(k+' 0 obj\n');f();w('\nendobj\n')};
+  w('%PDF-1.4\n');ob(1,()=>w('<</Type/Catalog/Pages 2 0 R>>'));ob(2,()=>w('<</Type/Pages/Count '+pg.length+'/Kids['+pg.map((_,i)=>(3+i*3)+' 0 R').join(' ')+']>>'));
+  pg.forEach((d,i)=>{const k=3+i*3,t='q 595 0 0 842 0 0 cm /I Do Q';ob(k,()=>w('<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</XObject<</I '+(k+2)+' 0 R>>>>/Contents '+(k+1)+' 0 R>>'));ob(k+1,()=>w('<</Length '+t.length+'>>stream\n'+t+'\nendstream'));ob(k+2,()=>{w('<</Type/XObject/Subtype/Image/Width '+W*s+'/Height '+H*s+'/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length '+d.length+'>>stream\n');w(d);w('\nendstream')})});
+  const xr=n,N=3+pg.length*3;w('xref\n0 '+N+'\n0000000000 65535 f \n'+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+'trailer<</Size '+N+'/Root 1 0 R>>\nstartxref\n'+xr+'\n%%EOF');
+  return new Blob(out,{type:'application/pdf'});
+ }finally{host.remove()}
+}
+
 const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let D,de=/^de/.test(navigator.language);
 const X=(p,d)=>de?d:p,N=a=>Array.isArray(a)?(de&&a[1]?a[1]:a[0]):a,A=x=>Array.isArray(x)?x:[];
 const C=c=>((Number(c)||0)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const day=d=>/^\d{4}-\d\d-\d\d$/.test(d)?new Date(d+'T12:00').toLocaleDateString(de?'de-DE':'pt-PT',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):X('a combinar','noch offen');
-const wa=t=>'https://wa.me/'+String(D.p||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t);
+const wa=t=>'https://wa.me/'+String(D.p||'').replace(/\D/g,'')+'?text='+encodeURIComponent(t.replace(/^, /gm,'').replace(/📍 \n/,'').trim());
 const P=s=>'<span class="p p'+(+s||0)+'">'+[X('planeado','geplant'),X('em curso','in Arbeit'),X('concluído','fertig')][+s||0]+'</span>';
 const map=()=>'<a class="b s l" target="_blank" rel="noopener noreferrer" href="https://maps.google.com/?q='+encodeURIComponent(D.a||'')+'">📍 '+X('Abrir mapa','Karte öffnen')+'</a>';
 const paid=(a,n)=>D.p?'<a class="b" target="_blank" rel="noopener noreferrer" href="'+E(wa(X('Já paguei ','Ich habe bezahlt: ')+C(a)+' · '+X('Etapa ','Etappe ')+n+'\n'+(D.n||'')+', '+(D.a||'')))+'">'+X('Já paguei','Ich habe bezahlt')+'</a>':'';
@@ -35,24 +56,42 @@ function draw(){
  document.documentElement.lang=de?'de':'pt-PT';$('l').textContent=de?'PT':'DE';$('l').hidden=false;$('f').textContent=D.f||'FazObra';
  let h='';
  if(D.t==='w'){
-  h='<section><h1>'+X('Olá ','Hallo ')+E(D.n)+'!</h1><p>📅 <b>'+E(day(D.d))+', '+E(D.h)+'</b></p><p>🏠 '+E(D.a)+'</p>'+map()+(D.x?'<p style="white-space:pre-line">🔧 '+E(D.x)+'</p>':'')+'</section><section><h2>'+X('Os teus passos','Deine Schritte')+'</h2><p class="m">'+(D.z?X('🔒 Etapa ainda não libertada. Espera pela confirmação do teu chefe antes de começar.','🔒 Etappe noch nicht freigegeben. Warte vor dem Start auf die Bestätigung deines Chefs.'):D.p?X('Tira uma foto antes e outra depois. Toca em "Pronto" e junta as fotos no WhatsApp.','Mach ein Foto vorher und eins nachher. Tippe auf „Fertig“ und hänge die Fotos in WhatsApp an.'):X('Tira uma foto antes e outra depois e envia-as ao teu chefe.','Mach ein Foto vorher und eins nachher und schick sie deinem Chef.'))+'</p>'+
+  h='<section><h1>'+X('Olá ','Hallo ')+E(D.n)+'!</h1><p>📅 <b>'+E(day(D.d))+', '+E(D.h)+'</b></p>'+(D.a?'<p>🏠 '+E(D.a)+'</p>'+map():'<p class="m">🏠 '+X('A morada está na mensagem.','Die Adresse steht in der Nachricht.')+'</p>')+(D.x?'<p style="white-space:pre-line">🔧 '+E(D.x)+'</p>':'')+'</section><section><h2>'+X('Os teus passos','Deine Schritte')+'</h2><p class="m">'+(D.z?X('🔒 Etapa ainda não libertada. Espera pela confirmação do teu chefe antes de começar.','🔒 Etappe noch nicht freigegeben. Warte vor dem Start auf die Bestätigung deines Chefs.'):D.p?X('Tira uma foto antes e outra depois. Toca em "Pronto" e junta as fotos no WhatsApp.','Mach ein Foto vorher und eins nachher. Tippe auf „Fertig“ und hänge die Fotos in WhatsApp an.'):X('Tira uma foto antes e outra depois e envia-as ao teu chefe.','Mach ein Foto vorher und eins nachher und schick sie deinem Chef.'))+'</p>'+
   A(D.g).map(g=>(N(g[0])?'<h3>'+E(N(g[0]))+'</h3>':'')+A(g[1]).map(s=>'<div class="i'+(D.z?' off':'')+'"><div class="r"><b>'+E(N(s))+'</b></div>'+(D.p&&!D.z?'<a class="b s g" target="_blank" rel="noopener noreferrer" href="'+E(wa('✅ '+(N(g[0])?N(g[0])+': ':'')+N(s)+'\n📍 '+(D.a||'')+'\n'+X('Pronto. Seguem as fotos antes/depois.','Fertig. Fotos vorher/nachher folgen.')+'\n'+(D.n||'')))+'">✓ '+X('Pronto, enviar fotos','Fertig, Fotos senden')+'</a>':'')+'</div>').join('')).join('')+'</section>';
  }else{
   let n=0,k=0;A(D.g).forEach(s=>A(s[4]).forEach(g=>A(g[1]).forEach(i=>{n++;if(i[1]===2)k++})));const m=A(D.m);
-  h='<section><h1>'+X('A sua obra','Ihre Baustelle')+'</h1><p>'+E(D.n)+'<br>'+E(D.a)+'</p><p>📅 '+X('Início: ','Start: ')+'<b>'+E(day(D.d))+(D.d?', '+E(D.h):'')+'</b></p><div class="bar"><div style="width:'+(n?k/n*100:0)+'%"></div></div><p class="m">'+k+' / '+n+' '+X('passos concluídos','Schritte fertig')+'</p><p>'+X('Total com IVA','Gesamt inkl. MwSt.')+': <b>'+C(m[0])+'</b><br>'+X('Pago','Bezahlt')+': '+C(m[1])+' · '+X('Em aberto','Noch offen')+': '+C(m[0]-m[1])+'</p></section>'+
+  h='<section><h1>'+X('A sua obra','Ihre Baustelle')+'</h1>'+(D.n||D.a?'<p>'+E(D.n)+'<br>'+E(D.a)+'</p>':'')+'<p>📅 '+X('Início: ','Start: ')+'<b>'+E(day(D.d))+(D.d?', '+E(D.h):'')+'</b></p><div class="bar"><div style="width:'+(n?k/n*100:0)+'%"></div></div><p class="m">'+k+' / '+n+' '+X('passos concluídos','Schritte fertig')+'</p><p>'+X('Total com IVA','Gesamt inkl. MwSt.')+': <b>'+C(m[0])+'</b><br>'+X('Pago','Bezahlt')+': '+C(m[1])+' · '+X('Em aberto','Noch offen')+': '+C(m[0]-m[1])+'</p></section>'+
   bonus()+A(D.q).filter(q=>q[2]!==1||A(D.g)[q[1]-1]?.[5]===undefined).map(q=>'<section style="border:2px solid #0b5cad"><h2>'+X('Pagamento pedido: ','Zahlung fällig: ')+C(q[0])+'</h2><p>'+X('Etapa ','Etappe ')+E(q[1])+'</p>'+bank()+paid(q[0],q[1])+'</section>').join('')+
   A(D.g).map((s,j)=>{let c=1;const nw=s[5]!==undefined,off=nw&&s[5]<3;return '<section><div class="r"><h2>'+X('Etapa ','Etappe ')+(j+1)+(N(s[0])?' · '+E(N(s[0])):'')+'</h2>'+P(s[2])+'</div><p class="m">'+C(s[1])+' · '+X('Pago','Bezahlt')+': '+C(s[3])+'</p>'+(nw?pay(s,j+1):'')+A(s[4]).map(g=>(N(g[0])?'<h3>'+E(N(g[0]))+'</h3>':'')+A(g[1]).map(i=>'<div class="i r'+(off?' off':'')+'"><span><b>'+(nw?++c+' · ':'')+E(N(i[0]))+'</b>'+(i[2]?'<br><small>👷 '+X('Feito por ','Ausgeführt von ')+E(i[2])+'</small>':'')+'</span>'+P(i[1])+'</div>').join('')).join('')+'</section>'}).join('')+(D.p?'<a class="b l" target="_blank" rel="noopener noreferrer" href="'+E(wa((D.n||'')+', '+(D.a||'')+':\n'))+'">💬 '+X('Escrever à empresa','Dem Betrieb schreiben')+'</a>':'');
  }
  $('o').innerHTML=h+'<p class="m" style="text-align:center">'+X('Estado de ','Stand vom ')+new Date(D.u*6e4||0).toLocaleString(de?'de-DE':'pt-PT',{dateStyle:'medium',timeStyle:'short'})+'. '+X('Para o estado atual, peça um novo link.','Für den neuesten Stand bitte einen neuen Link anfordern.')+'</p>';
 }
 $('l').onclick=()=>{de=!de;draw()};
+// Documento: só etiquetas simples e imagens embutidas são aceites
+const OK=new Set('DIV P B BR SMALL STRONG SPAN H1 H3 TABLE TBODY TR TH TD FIGURE FIGCAPTION IMG'.split(' '));
+function clean(n){if(n.nodeType===3)return document.createTextNode(n.data);if(n.nodeType!==1||!OK.has(n.tagName))return null;const e=document.createElement(n.tagName);if(n.tagName==='IMG'){const s=n.getAttribute('src')||'';if(!/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s))return null;e.src=s}const c=n.getAttribute('class');if(c)e.className=c;if(/text-align:\s*right/.test(n.getAttribute('style')||''))e.style.textAlign='right';n.childNodes.forEach(k=>{const x=clean(k);if(x)e.append(x)});return e}
+let F;
+async function showDoc(d){
+ de=d.l==='de';$('l').hidden=true;$('f').textContent=String(d.n||'FazObra').slice(0,80);document.querySelector('main').style.maxWidth='830px';
+ const box=document.createElement('div');new DOMParser().parseFromString(String(d.h||''),'text/html').body.childNodes.forEach(k=>{const x=clean(k);if(x)box.append(x)});
+ $('o').innerHTML='<section id="b"><p id="s">⏳ '+X('A criar o PDF…','PDF wird erstellt…')+'</p></section><section style="overflow:auto"><div id="v"></div></section>';
+ const vs=$('v').attachShadow({mode:'open'});vs.innerHTML='<style>'+PDF_CSS+'</style><div class="pd"></div>';vs.lastChild.innerHTML=box.innerHTML;
+ const z=()=>{$('v').style.zoom=Math.min(1,($('v').parentNode.clientWidth-28)/794)};z();addEventListener('resize',z);
+ try{
+  F=new File([await makePDF(box.innerHTML)],String(d.n||'FazObra').replace(/[^\p{L}\p{N} _-]+/gu,'-')+'.pdf',{type:'application/pdf'});
+  const can=!!navigator.canShare?.({files:[F]});$('b').innerHTML=(can?'<a class="b g" id="sh" href="#">📤 '+X('Enviar PDF (WhatsApp, e-mail…)','PDF senden (WhatsApp, E-Mail…)')+'</a>':'')+'<a class="b'+(can?' l':'')+'" id="dl">⬇ '+X('Guardar PDF','PDF speichern')+'</a>';
+  $('dl').href=URL.createObjectURL(F);$('dl').download=F.name;if(can)$('sh').onclick=e=>{e.preventDefault();navigator.share({files:[F]}).catch(()=>{})};
+ }catch(e){console.warn(e);$('s').textContent=X('Não foi possível criar o PDF neste navegador. Abra no Chrome.','Das PDF ließ sich in diesem Browser nicht erstellen. Bitte in Chrome öffnen.')}
+}
 async function load(){
+ // As ligações por mensagem usam ?d=, porque algumas apps cortam tudo depois de #
+ const p=new URLSearchParams(location.search).get('d');if(p&&!location.hash)history.replaceState(null,'',location.pathname+'#'+p);
  const h=location.hash.slice(1);
  try{
   if(!h)throw 0;
   const b=Uint8Array.from(atob(h.slice(1).replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-  const t=h[0]==='1'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);
-  D=JSON.parse(t);if(!D||typeof D!=='object')throw 0;de=D.l==='de';draw();
+  const t=h[0]==='1'||h[0]==='2'?await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text():new TextDecoder().decode(b);
+  D=JSON.parse(t);if(!D||typeof D!=='object')throw 0;if(h[0]==='2'){await showDoc(D);return}de=D.l==='de';draw();
  }catch(e){$('o').innerHTML='<section><h1>'+X('Link incompleto','Link unvollständig')+'</h1><p>'+X('Abra o link completo da mensagem ou peça um novo. Se já o fez, atualize o navegador.','Öffne den vollständigen Link aus der Nachricht oder lass dir einen neuen schicken. Falls das nicht hilft, aktualisiere den Browser.')+'</p></section>'}
 }
 addEventListener('hashchange',load);load();
